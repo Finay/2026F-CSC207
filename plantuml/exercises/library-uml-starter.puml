@@ -27,25 +27,47 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
-abstract class Book implements Item {
-  - title : String
-  - catalogueNumber : String
-  + getTitle() : String
-  + getCatalogueNumber() : String
+' Books and DVDs differ only in the loan period, but both can be borrowed, so
+' they share the Borrowable interface. Reference-only items are Items that do
+' NOT implement it, so "borrow" simply does not exist for them.
+interface Borrowable {
+  + getLoanPeriodWeeks() : int
 }
 
-abstract class DVD implements Item {
+class Book extends Item implements Borrowable {
+  + getLoanPeriodWeeks() : int
 }
 
-interface Borrawble {
+class DVD extends Item implements Borrowable {
+  + getLoanPeriodWeeks() : int
 }
 
-abstract class Member implements User {
+class ReferenceItem extends Item
+
+' Members and librarians are both people the library knows about.
+abstract class User {
+  - name : String
 }
 
-abstract class Librarian implements User {
+class Member extends User {
+  - memberNumber : String
+  - lateFee : double
+  + login(memberNumber : String) : boolean
+  + borrow(item : Borrowable) : void
+  + placeHold(item : Item) : Hold
 }
 
+class Librarian extends User {
+  + addItem(item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+' A hold links one member to one item that is on loan.
+class Hold {
+  - placedOn : Date
+}
+
+Hold "*" --> "1" Member : placedBy
+Hold "*" --> "1" Item : onItem
+Member "1" --> "*" Item : borrowed
 @enduml
