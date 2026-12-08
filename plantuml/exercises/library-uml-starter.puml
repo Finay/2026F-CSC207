@@ -34,22 +34,22 @@ interface Borrowable {
   + getLoanPeriodWeeks() : int
 }
 
-class Book extends Item implements Borrowable {
+class Book {
   + getLoanPeriodWeeks() : int
 }
 
-class DVD extends Item implements Borrowable {
+class DVD {
   + getLoanPeriodWeeks() : int
 }
 
-class ReferenceItem extends Item
+class ReferenceItem
 
 ' Members and librarians are both people the library knows about.
 abstract class User {
   - name : String
 }
 
-class Member extends User {
+class Member {
   - memberNumber : String
   - lateFee : double
   + login(memberNumber : String) : boolean
@@ -57,7 +57,7 @@ class Member extends User {
   + placeHold(item : Item) : Hold
 }
 
-class Librarian extends User {
+class Librarian {
   + addItem(item : Item) : void
   + waiveLateFee(member : Member) : void
 }
@@ -67,7 +67,16 @@ class Hold {
   - placedOn : Date
 }
 
+Item <|-- Book
+Item <|-- DVD
+Item <|-- ReferenceItem
+Borrowable <|.. Book
+Borrowable <|.. DVD
+User <|-- Member
+User <|-- Librarian
 Hold "*" --> "1" Member : placedBy
 Hold "*" --> "1" Item : onItem
 Member "1" --> "*" Item : borrowed
+Librarian ..> Item : adds
+Librarian ..> Member : waives fee
 @enduml
